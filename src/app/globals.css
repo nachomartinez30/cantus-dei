@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0c0b0a;
+  --color-ink-soft: #1a1816;
+  --color-bone: #f2e6d8;
+  --color-bone-light: #f5ede2;
+  --color-gold: #d3a257;
+  /* Gold for rules and large text on bone; the deep one is for small text. */
+  --color-gold-dark: #9a6420;
+  --color-gold-deep: #7a4e18;
+
+  --font-display: var(--font-cormorant-sc), serif;
+  --font-body: var(--font-eb-garamond), serif;
+  --font-caps: var(--font-marcellus-sc), serif;
+
+  --animate-draw-down: draw-down 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-letter-in: letter-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rule-in: rule-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise-in: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Few turns on purpose: movement that never stops distracts from the text. */
+  --animate-nudge: nudge 1.5s ease-in-out 3;
+  --animate-settle: settle 6s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes letter-in {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(0.35em);
+    }
+  }
+
+  @keyframes rule-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.8rem);
+    }
+  }
+
+  /* Ends on the element's own scale. */
+  @keyframes nudge {
+    50% {
+      transform: translateY(0.4rem);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      scale: 1.18;
+    }
+  }
+
+  @keyframes draw-down {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
+
+/* The section rises over the previous one with the gentle arch of a temple. */
+@utility arch-top {
+  --arch: clamp(2.5rem, 6vw, 5.5rem);
+  position: relative;
+  margin-top: calc(-1 * var(--arch));
+  border-radius: 50% 50% 0 0 / var(--arch) var(--arch) 0 0;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone-light);
+    font-family: var(--font-body);
+    font-size: 1.1875rem;
+    line-height: 1.55;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* The page behind the guide must not scroll with it. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-drawing] svg > * {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--drawn, 1));
+    /* Hides the dots that round line ends leave before the drawing starts. */
+    opacity: min(1, var(--drawn, 1) * 12);
+  }
+}
